@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang.NotImplementedException;
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.Path;
@@ -163,8 +164,8 @@ public abstract class AbstractCapellaDocGenTest extends BasicTestCase {
       IEclipsePreferences diagramPreferences = InstanceScope.INSTANCE.getNode("org.eclipse.sirius.diagram.ui");
       String exportBufferKey = "PREF_MAXIMUM_EXPORT_BUFFER_SIZE";
       String previousExportBuffer = diagramPreferences.get(exportBufferKey, null);
-      // The largest IFE fixture diagram spans about six million pixels before export margins.
-      diagramPreferences.putInt(exportBufferKey, 6_000_000);
+      // The IFE PFBD already spans about six million pixels before image margins and label layout.
+      diagramPreferences.putInt(exportBufferKey, 8_000_000);
       try {
         launchDocumentationGeneration();
       } finally {
@@ -177,7 +178,7 @@ public abstract class AbstractCapellaDocGenTest extends BasicTestCase {
     }
   }
 
-  private void launchDocumentationGeneration() {
+  private void launchDocumentationGeneration() throws CoreException {
     System.out.println("[" + this.getName() + "] " + ">> begin documentation generation ");
     setReporter();
     // Launch docgen
