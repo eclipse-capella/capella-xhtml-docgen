@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 THALES GLOBAL SERVICES.
+ * Copyright (c) 2022, 2026 THALES GLOBAL SERVICES.
  * 
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -160,7 +160,20 @@ public abstract class AbstractCapellaDocGenTest extends BasicTestCase {
       kitalphaDocgenPref.put(DocgenPreferenceConstant.DOCGEN_DIAGRAMS_EXPORT, "true");
       kitalphaDocgenPref.flush();
 
-      launchDocumentationGeneration();
+      IEclipsePreferences diagramPreferences = InstanceScope.INSTANCE.getNode("org.eclipse.sirius.diagram.ui");
+      String exportBufferKey = "PREF_MAXIMUM_EXPORT_BUFFER_SIZE";
+      String previousExportBuffer = diagramPreferences.get(exportBufferKey, null);
+      // The largest IFE fixture diagram spans about six million pixels before export margins.
+      diagramPreferences.putInt(exportBufferKey, 6_000_000);
+      try {
+        launchDocumentationGeneration();
+      } finally {
+        if (previousExportBuffer == null) {
+          diagramPreferences.remove(exportBufferKey);
+        } else {
+          diagramPreferences.put(exportBufferKey, previousExportBuffer);
+        }
+      }
     }
   }
 
