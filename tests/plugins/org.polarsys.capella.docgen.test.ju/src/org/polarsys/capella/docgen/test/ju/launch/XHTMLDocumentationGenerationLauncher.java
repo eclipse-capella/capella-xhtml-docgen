@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 THALES GLOBAL SERVICES.
+ * Copyright (c) 2022, 2026 THALES GLOBAL SERVICES.
  * 
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -48,17 +48,11 @@ public class XHTMLDocumentationGenerationLauncher {
 	}
 
 	public static void gen(String projectName, String outputFolder, FactoryComponent melodyLauncher, URI uri,
-			PatternExecutionReporter reporter) {
+			PatternExecutionReporter reporter) throws CoreException {
 		IPath path = new Path(projectName + "/" + outputFolder);
 		path = path.append("output");
 		IFolder folder = ResourcesPlugin.getWorkspace().getRoot().getFolder(path);
-		if (!folder.exists()) {
-			try {
-				folder.create(true, true, null);
-			} catch (CoreException e) {
-				EGFPatternPlugin.getDefault().logError(e);
-			}
-		}
+		ensureFolderExists(folder);
 
 		if (melodyLauncher instanceof FactoryComponent) {
 			final FactoryComponent factoryComponent = (FactoryComponent) melodyLauncher;
@@ -112,6 +106,15 @@ public class XHTMLDocumentationGenerationLauncher {
 			} catch (Exception e) {
 				EGFPatternPlugin.getDefault().logError(e);
 			}
+		}
+	}
+
+	private static void ensureFolderExists(IFolder folder) throws CoreException {
+		if (!folder.exists()) {
+			if (folder.getParent() instanceof IFolder parentFolder) {
+				ensureFolderExists(parentFolder);
+			}
+			folder.create(true, true, null);
 		}
 	}
 
