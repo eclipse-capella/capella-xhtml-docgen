@@ -7,7 +7,9 @@ if (!github.isPullRequest() && !(env.BRANCH_NAME ==~ /(?:master|main|v[0-9]+(?:\
 
 pipeline {
 	agent { label 'migration' }
-
+        options {
+            buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '1'))
+        }
 	tools {
 		maven 'apache-maven-latest'
 		jdk 'openjdk-jdk21-latest'
